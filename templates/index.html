@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeValue — House Price Predictor</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.14); --text:#f4f1ea; --muted:#b9b4c8;
+    --gold:#f2b544; --gold2:#ff8a5c; --teal:#37d6b5; --rose:#ff7a90;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  .glow{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none;z-index:0}
+  .g1{width:560px;height:560px;background:#6d28d9;top:-220px;left:-160px}
+  .g2{width:520px;height:520px;background:#b45309;top:8%;right:-220px;opacity:.42}
+  .g3{width:460px;height:460px;background:#0f766e;bottom:-240px;left:32%;opacity:.38}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 18px 56px}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 12px 30px rgba(242,181,68,.35)}
+  h1{margin:0;font-size:clamp(28px,4.5vw,42px);letter-spacing:.2px}
+  h1 span{background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{color:var(--muted);margin-top:4px;font-size:15px}
+  .pill{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--muted);font-size:13px;margin-left:8px}
+  .pill b{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 4px;font-size:19px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  .examples{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--text);
+    padding:9px 15px;border-radius:999px;font-size:13.5px;transition:.2s}
+  .chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .field{margin-bottom:16px}
+  .field label{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-bottom:7px}
+  .field label output{color:var(--gold);font-weight:700;font-size:14px}
+  input[type=range]{width:100%;appearance:none;height:6px;border-radius:99px;outline:none;
+    background:linear-gradient(90deg,var(--gold) var(--fill,50%),rgba(255,255,255,.16) var(--fill,50%))}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:4px solid var(--gold);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--gold);cursor:pointer}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.two{grid-template-columns:1fr}}
+  .seg{display:flex;gap:7px;flex-wrap:wrap}
+  .seg button{flex:1;cursor:pointer;padding:10px 6px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--muted);font-size:13px;transition:.2s;white-space:nowrap}
+  .seg button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241300;
+    font-weight:700;border-color:transparent}
+  .seg-label{font-size:13.5px;color:var(--muted);margin-bottom:7px}
+  .cta{width:100%;margin-top:6px;padding:16px;border:0;border-radius:15px;cursor:pointer;
+    font-size:16.5px;font-weight:800;color:#241300;
+    background:linear-gradient(90deg,var(--gold),var(--gold2));
+    box-shadow:0 14px 32px rgba(242,181,68,.32);transition:.2s}
+  .cta:hover{transform:translateY(-2px)} .cta:disabled{opacity:.6;transform:none}
+  .price-label{color:var(--muted);font-size:13px;letter-spacing:2.2px;text-transform:uppercase}
+  .price{font-size:clamp(42px,6vw,62px);font-weight:900;line-height:1.05;margin:6px 0 2px;
+    background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .range{color:var(--muted);font-size:14.5px}
+  .range b{color:var(--text)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}
+  .stat .v{font-size:19px;font-weight:800;color:var(--gold)}
+  .stat .k{font-size:11.5px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+  .drivers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.drivers{grid-template-columns:1fr}}
+  .drivers h3{margin:0 0 9px;font-size:14px}
+  .drivers ul{margin:0;padding:0;list-style:none}
+  .drivers li{font-size:13.5px;color:#e8e4f5;padding:8px 11px;border-radius:10px;margin-bottom:7px;line-height:1.45}
+  .up li{background:rgba(55,214,181,.12);border-left:3px solid var(--teal)}
+  .down li{background:rgba(255,122,144,.11);border-left:3px solid var(--rose)}
+  .empty{color:var(--muted);text-align:center;padding:44px 12px;font-size:15px;line-height:1.7}
+  .empty .big{font-size:46px;display:block;margin-bottom:8px}
+  .section{margin-top:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase}
+  tr.winner td{color:var(--gold);font-weight:700}
+  .badge{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#241300;font-size:11px;
+    font-weight:800;padding:3px 9px;border-radius:99px;margin-left:8px;vertical-align:2px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 52px;gap:11px;align-items:center;margin-bottom:10px;font-size:13.5px}
+  @media(max-width:560px){.bar-row{grid-template-columns:110px 1fr 46px}}
+  .bar{height:11px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;width:0;
+    background:linear-gradient(90deg,var(--teal),var(--gold));transition:width 1s ease}
+  .batch{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{cursor:pointer;padding:12px 18px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card2);color:var(--text);font-size:14px;text-decoration:none;display:inline-block;transition:.2s}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#241300;font-weight:800;border:0}
+  #batchResults{margin-top:14px}
+  .error{color:var(--rose);font-size:14px;margin-top:10px;min-height:18px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;line-height:1.7}
+  .hist-price{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">⌂</div>
+      <div>
+        <h1>Home<span>Value</span></h1>
+        <div class="tag">Machine learning house price predictor — instant estimate, honest range, clear reasons.</div>
+      </div>
+    </div>
+    <div>
+      <span class="pill">Live model <b>{{ best_name }}</b></span>
+      <span class="pill">R² <b>{{ "%.3f"|format(scoreboard[0].r2) }}</b></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Describe the home</h2>
+      <p class="sub">Drag the sliders or start from an example. The model learned from 5,000 homes.</p>
+      <div class="examples">
+        {% for key, ex in examples.items() %}
+        <button class="chip" onclick="loadExample('{{ key }}')">{{ ex.label }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="field"><label>Living area <output id="o_area_sqft"></output></label>
+        <input type="range" id="area_sqft" min="300" max="12000" step="50" value="2400"></div>
+      <div class="two">
+        <div class="field"><label>Bedrooms <output id="o_bedrooms"></output></label>
+          <input type="range" id="bedrooms" min="1" max="10" step="1" value="4"></div>
+        <div class="field"><label>Bathrooms <output id="o_bathrooms"></output></label>
+          <input type="range" id="bathrooms" min="1" max="8" step="1" value="3"></div>
+        <div class="field"><label>Home age <output id="o_age_years"></output></label>
+          <input type="range" id="age_years" min="0" max="80" step="1" value="12"></div>
+        <div class="field"><label>Floors <output id="o_floors"></output></label>
+          <input type="range" id="floors" min="1" max="4" step="1" value="2"></div>
+        <div class="field"><label>Garage spaces <output id="o_garage_spaces"></output></label>
+          <input type="range" id="garage_spaces" min="0" max="4" step="1" value="2"></div>
+        <div class="field"><label>Distance to city <output id="o_distance_to_city_km"></output></label>
+          <input type="range" id="distance_to_city_km" min="0" max="60" step="1" value="9"></div>
+      </div>
+      <div class="field"><label>School rating <output id="o_school_rating"></output></label>
+        <input type="range" id="school_rating" min="1" max="10" step="0.1" value="7.6"></div>
+
+      <div class="two">
+        <div class="field"><div class="seg-label">Neighbourhood</div>
+          <div class="seg" id="seg_neighbourhood">
+            <button data-v="Premium">Premium</button>
+            <button data-v="Standard" class="active">Standard</button>
+            <button data-v="Budget">Budget</button>
+          </div></div>
+        <div class="field"><div class="seg-label">Condition</div>
+          <div class="seg" id="seg_condition">
+            <button data-v="Excellent">Excellent</button>
+            <button data-v="Good" class="active">Good</button>
+            <button data-v="Fair">Fair</button>
+            <button data-v="Needs work">Needs work</button>
+          </div></div>
+      </div>
+
+      <button class="cta" id="predictBtn" onclick="predict()">Estimate the price →</button>
+      <div class="error" id="error"></div>
+    </section>
+
+    <section class="card">
+      <div id="resultEmpty" class="empty">
+        <span class="big">⌂</span>
+        Your estimate will appear here with a fair price range,
+        price per square foot plus the signals pushing the value up or down.
+      </div>
+      <div id="result" style="display:none">
+        <div class="price-label">Estimated price</div>
+        <div class="price" id="price">$0</div>
+        <div class="range">Fair range <b id="rangeText"></b> · based on the model's typical error of ${{ "{:,}".format(typical_error) }}</div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="ppsf">—</div><div class="k">PER SQ FT</div></div>
+          <div class="stat"><div class="v" id="vsMedian">—</div><div class="k">VS MEDIAN HOME</div></div>
+          <div class="stat"><div class="v" id="modelName">—</div><div class="k">MODEL USED</div></div>
+        </div>
+        <div class="drivers">
+          <div class="up"><h3>▲ Pushing the price up</h3><ul id="driversUp"></ul></div>
+          <div class="down"><h3>▼ Pulling the price down</h3><ul id="driversDown"></ul></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid section">
+    <section class="card">
+      <h2>Model scoreboard</h2>
+      <p class="sub">Three regressors raced on {{ "{:,}".format(test_size) }} held-out homes they never saw in training. Lowest average error wins.</p>
+      <table>
+        <tr><th>Model</th><th>Avg error</th><th>RMSE</th><th>R²</th></tr>
+        {% for row in scoreboard %}
+        <tr class="{{ 'winner' if row.model == best_name }}">
+          <td>{{ row.model }}{% if row.model == best_name %}<span class="badge">LIVE</span>{% endif %}</td>
+          <td>${{ "{:,.0f}".format(row.mae) }}</td>
+          <td>${{ "{:,.0f}".format(row.rmse) }}</td>
+          <td>{{ "%.3f"|format(row.r2) }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="sub" style="margin-top:13px">Median home in the data: <b style="color:var(--gold)">${{ "{:,}".format(median_price) }}</b>.
+      An average error near 11% of the median is normal for automated valuation without photos or interior details.</p>
+    </section>
+
+    <section class="card">
+      <h2>What drives the price?</h2>
+      <p class="sub">Feature importance from the tree models. Location plus living area decide most of the value.</p>
+      {% for item in importance %}
+      <div class="bar-row"><span>{{ item.feature }}</span>
+        <div class="bar"><i data-w="{{ item.weight }}"></i></div>
+        <span>{{ item.weight }}%</span></div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <section class="card section">
+    <h2>Value a whole portfolio</h2>
+    <p class="sub">Upload a CSV of homes and get every estimate ranked from most to least valuable. New here? Grab the sample file first.</p>
+    <div class="batch">
+      <input type="file" id="csvFile" accept=".csv" class="btn">
+      <button class="btn primary" onclick="batch()">Score the CSV</button>
+      <a class="btn" href="/api/sample.csv">Download sample CSV</a>
+      <a class="btn" href="/api/history.csv">Export history CSV</a>
+    </div>
+    <div class="error" id="batchError"></div>
+    <div id="batchResults"></div>
+  </section>
+
+  <section class="card section">
+    <h2>Recent estimates</h2>
+    <p class="sub">Saved automatically to SQLite on every prediction.</p>
+    <div id="history"><p class="sub">No estimates yet. Run your first prediction above.</p></div>
+  </section>
+
+  <footer>HomeValue · Built by Ashna Irfan, BS Artificial Intelligence, Green International University Lahore<br>
+  Python · Flask · scikit-learn · SQLite</footer>
+</div>
+
+<script>
+const EXAMPLES = {{ examples|tojson }};
+const MEDIAN = {{ median_price }};
+const SLIDERS = ["area_sqft","bedrooms","bathrooms","age_years","floors",
+                 "garage_spaces","distance_to_city_km","school_rating"];
+const FORMAT = {
+  area_sqft: v => Number(v).toLocaleString() + " sq ft",
+  bedrooms: v => v, bathrooms: v => v, floors: v => v, garage_spaces: v => v,
+  age_years: v => v + " yrs", distance_to_city_km: v => v + " km",
+  school_rating: v => Number(v).toFixed(1) + " / 10"
+};
+const money = n => "$" + Math.round(n).toLocaleString();
+
+function paintSlider(id){
+  const el = document.getElementById(id);
+  const pct = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty("--fill", pct + "%");
+  document.getElementById("o_" + id).textContent = FORMAT[id](el.value);
+}
+SLIDERS.forEach(id => {
+  paintSlider(id);
+  document.getElementById(id).addEventListener("input", () => paintSlider(id));
+});
+document.querySelectorAll(".seg").forEach(seg => {
+  seg.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    seg.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  });
+});
+function segValue(id){
+  return document.querySelector("#seg_" + id + " button.active").dataset.v;
+}
+function setSeg(id, value){
+  document.querySelectorAll("#seg_" + id + " button").forEach(b =>
+    b.classList.toggle("active", b.dataset.v === value));
+}
+function loadExample(key){
+  const ex = EXAMPLES[key];
+  SLIDERS.forEach(id => { document.getElementById(id).value = ex[id]; paintSlider(id); });
+  setSeg("neighbourhood", ex.neighbourhood);
+  setSeg("condition", ex.condition);
+  predict();
+}
+function animatePrice(target){
+  const el = document.getElementById("price");
+  const start = performance.now(), dur = 900;
+  function tick(now){
+    const t = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = money(target * eased);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+async function predict(){
+  const btn = document.getElementById("predictBtn");
+  const err = document.getElementById("error");
+  err.textContent = ""; btn.disabled = true; btn.textContent = "Estimating…";
+  const payload = {neighbourhood: segValue("neighbourhood"), condition: segValue("condition")};
+  SLIDERS.forEach(id => payload[id] = Number(document.getElementById(id).value));
+  try{
+    const res = await fetch("/api/predict", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    document.getElementById("resultEmpty").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    animatePrice(data.price);
+    document.getElementById("rangeText").textContent =
+      money(data.range_low) + " – " + money(data.range_high);
+    document.getElementById("ppsf").textContent = money(data.price_per_sqft);
+    const diff = Math.round((data.price - MEDIAN) / MEDIAN * 100);
+    document.getElementById("vsMedian").textContent = (diff >= 0 ? "+" : "") + diff + "%";
+    document.getElementById("modelName").textContent = data.model.split(" ")[0] + " " + (data.model.split(" ")[1] || "");
+    document.getElementById("driversUp").innerHTML =
+      data.drivers.up.map(d => "<li>" + d + "</li>").join("");
+    document.getElementById("driversDown").innerHTML =
+      data.drivers.down.map(d => "<li>" + d + "</li>").join("");
+    loadHistory();
+  }catch(e){ err.textContent = e.message; }
+  btn.disabled = false; btn.textContent = "Estimate the price →";
+}
+async function batch(){
+  const file = document.getElementById("csvFile").files[0];
+  const err = document.getElementById("batchError");
+  err.textContent = "";
+  if (!file){ err.textContent = "Choose a CSV file first, or download the sample."; return; }
+  const form = new FormData(); form.append("file", file);
+  try{
+    const res = await fetch("/api/batch", {method:"POST", body: form});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Batch scoring failed.");
+    let html = "<table><tr><th>#</th><th>Home</th><th>Area</th><th>Estimate</th><th>Per sq ft</th></tr>";
+    data.results.forEach((r, i) => {
+      html += "<tr><td>" + (i+1) + "</td><td>" + r.home.neighbourhood + " · " +
+        Math.round(r.home.bedrooms) + " bed · " + r.home.condition + "</td><td>" +
+        Number(r.home.area_sqft).toLocaleString() + " sq ft</td>" +
+        "<td class='hist-price'>" + money(r.price) + "</td><td>" + money(r.price_per_sqft) + "</td></tr>";
+    });
+    html += "</table>";
+    if (data.errors.length) html += "<p class='error'>" + data.errors.join("<br>") + "</p>";
+    document.getElementById("batchResults").innerHTML = html;
+    loadHistory();
+  }catch(e){ err.textContent = e.message; }
+}
+async function loadHistory(){
+  try{
+    const data = await (await fetch("/api/history")).json();
+    if (!data.history.length) return;
+    let html = "<table><tr><th>Home</th><th>Area</th><th>Estimate</th><th>Per sq ft</th><th>Model</th></tr>";
+    data.history.slice(0, 8).forEach(h => {
+      html += "<tr><td>" + h.neighbourhood + " · " + Math.round(h.bedrooms) + " bed · " +
+        h.condition + "</td><td>" + Number(h.area_sqft).toLocaleString() + " sq ft</td>" +
+        "<td class='hist-price'>" + money(h.price) + "</td><td>" + money(h.price_per_sqft) +
+        "</td><td>" + h.model + "</td></tr>";
+    });
+    document.getElementById("history").innerHTML = html + "</table>";
+  }catch(e){ /* history is a bonus panel */ }
+}
+window.addEventListener("load", () => {
+  document.querySelectorAll(".bar i").forEach(bar =>
+    setTimeout(() => bar.style.width = Math.max(bar.dataset.w, 1.5) + "%", 250));
+  loadHistory();
+});
+</script>
+</body>
+</html>
