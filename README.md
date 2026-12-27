@@ -16,7 +16,7 @@ Automated valuation is a real product category. Property portals, banks plus est
 - **Batch CSV scoring** — upload a portfolio of homes. Estimates come back ranked from most to least valuable
 - **One-click examples** — luxury villa, family home plus starter home ready to try
 - **Estimate history** — every prediction is saved to SQLite with a CSV export
-- **Polished interface** — responsive aurora-glass dashboard with live sliders that works on phone plus desktop
+- **Polished interface** — warm cream plus forest-green design with a street-scene hero panel, icon stat cards, a fair-range bar, dark mode toggle plus matching house favicon. Fully responsive on phone plus desktop
 
 ## How it works
 
@@ -63,6 +63,8 @@ Then open http://127.0.0.1:5000 in your browser. Click the **luxury villa** exam
 house-price-predictor/
 ├── app.py               # Flask routes plus SQLite estimate history
 ├── price_engine.py      # Dataset, training, prediction plus explanations
+├── static/
+│   └── favicon.svg      # House favicon
 ├── templates/
 │   └── index.html       # Single-page dashboard
 ├── tests/
